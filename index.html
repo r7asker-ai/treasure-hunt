@@ -114,7 +114,7 @@ footer{text-align:center;padding:26px 20px 8px;font:600 10px var(--sans);letter-
 </div>
 </div>
 </main>
-<footer>Bold Maid, Made Good?</footer>
+<footer id="huntFooter">Bold Maid, Made Good?</footer>
 
 <script>
 var ORIGINAL_STEPS = [
@@ -306,7 +306,7 @@ var ORIGINAL_LOCATIONS = [
 
 var SHORT_STEPS = ORIGINAL_STEPS.slice(0, 15).concat([
 {k:"Directions", t:"Shortcut to Kinnoull Street", p:[
-"Leave Grace behind. Cross the street and continue along Blackfriars Wynd with the car park on your left. Hug the car park as it leads you onto Kinnoull Street.",
+"Leave Grace behind, cross the street and continue along Blackfriars Wynd. Hug the car park as it leads you onto Kinnoull Street.",
 "At Kinnoull Street, turn left and walk towards the town centre where Sir Robert Pullar awaits with your next clue."
 ]}
 ], ORIGINAL_STEPS.slice(25));
@@ -403,6 +403,7 @@ function renderHunts(){
 }
 
 function showStart(){
+  $("huntFooter").textContent = "Bold Maid, Made Good?";
   renderHunts();
   $("viewStart").hidden = false;
   $("huntApp").hidden = true;
@@ -417,6 +418,7 @@ function startHunt(id){
   LOCATIONS = hunt.locations;
   KEY = hunt.key;
   state = loadState(hunt);
+  $("huntFooter").textContent = "Bold Maid, Made Good? · " + hunt.name;
   $("viewStart").hidden = true;
   $("huntApp").hidden = false;
   renderStep();
