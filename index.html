@@ -117,7 +117,7 @@ footer{text-align:center;padding:26px 20px 8px;font:600 10px var(--sans);letter-
 <footer>Bold Maid, Made Good?</footer>
 
 <script>
-var STEPS = [
+var ORIGINAL_STEPS = [
 {k:"The Story", t:"Isla Bury and the Flood", p:[
 "Perth's royal castle once stood at North Port. In 1210, floodwater overwhelmed it. As the water rose, lady's maid Isla Bury ran inside and carried the royal jewels to safety before they could vanish in the chaos.",
 "Isla then drew a map showing where the jewels might be hidden and left a trail of clues to the true hiding place. She tucked the map somewhere dry, but the flood caught her before she could escape, and her secret disappeared with her.",
@@ -295,7 +295,7 @@ var STEPS = [
 ]}
 ];
 
-var LOCATIONS = [
+var ORIGINAL_LOCATIONS = [
 ["Hammer Island",""],["The Four Seas",""],["Newman's Ness","9m"],["Diligence Mountain","3015m"],
 ["Hourglass Sands",""],["Isla's Twin Keeps",""],["Daniel's Mound","81m"],["Crido's Home",""],
 ["York Island",""],["Daw's Swamp",""],["Hurfpitcher Forest",""],["Maiden's Bay",""],
@@ -304,17 +304,38 @@ var LOCATIONS = [
 ["Marshall's Birco",""]
 ];
 
+var SHORT_STEPS = ORIGINAL_STEPS.slice(0, 15).concat([
+{k:"Directions", t:"Shortcut to Kinnoull Street", p:[
+"Leave Grace behind. Cross the street and continue along Blackfriars Wynd with the car park on your left. Hug the car park as it leads you onto Kinnoull Street.",
+"At Kinnoull Street, turn left and walk towards the town centre where Sir Robert Pullar awaits with your next clue."
+]}
+], ORIGINAL_STEPS.slice(25));
+
+var SHORT_LOCATIONS = ORIGINAL_LOCATIONS.filter(function(location){
+  return ["Newman's Ness", "Daniel's Mound", "Heights Of Roy"].indexOf(location[0]) === -1;
+});
+
 var HUNTS = [
-  {id:"original", name:"Original Treasure Hunt", duration:"Around 1 hour 30 minutes", distance:"1.75 miles"}
+  {id:"original", name:"Original Treasure Hunt", duration:"Around 1 hour 30 minutes", distance:"1.75 miles", steps:ORIGINAL_STEPS, locations:ORIGINAL_LOCATIONS, key:"perth-treasure-hunt-v2"},
+  {id:"short", name:"Short Treasure Hunt", duration:"Around 1 hour", distance:"1.25 miles", steps:SHORT_STEPS, locations:SHORT_LOCATIONS, key:"perth-treasure-hunt-short-v1"}
 ];
 
-var KEY = "perth-treasure-hunt-v2";
-var state = {step:0, crossed:[]};
-try {
-  var saved = JSON.parse(localStorage.getItem(KEY));
-  if (saved && typeof saved.step === "number" && Array.isArray(saved.crossed)) state = saved;
-} catch(e) {}
-if (state.step < 0 || state.step >= STEPS.length) state.step = 0;
+var activeHunt = HUNTS[0];
+var STEPS = activeHunt.steps;
+var LOCATIONS = activeHunt.locations;
+
+var KEY = activeHunt.key;
+function loadState(hunt){
+  var loaded = {step:0, crossed:[]};
+  try {
+    var saved = JSON.parse(localStorage.getItem(hunt.key));
+    if (saved && typeof saved.step === "number" && Array.isArray(saved.crossed)) loaded = saved;
+  } catch(e) {}
+  if (loaded.step < 0 || loaded.step >= hunt.steps.length) loaded.step = 0;
+  loaded.crossed = loaded.crossed.filter(function(i){ return i >= 0 && i < hunt.locations.length; });
+  return loaded;
+}
+var state = loadState(activeHunt);
 
 var $ = function(id){ return document.getElementById(id); };
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
@@ -364,10 +385,11 @@ function renderMap(){
 }
 
 function renderHunts(){
-  var action = (state.step > 0 || state.crossed.length > 0) ? "Continue hunt →" : "Start hunt →";
   var html = "";
   for (var i=0;i<HUNTS.length;i++){
     var hunt = HUNTS[i];
+    var saved = loadState(hunt);
+    var action = (saved.step > 0 || saved.crossed.length > 0) ? "Continue hunt →" : "Start hunt →";
     html += '<button class="hunt-option" type="button" data-hunt="' + esc(hunt.id) + '">' +
       '<span class="hunt-name">' + esc(hunt.name) + '</span>' +
       '<span class="hunt-meta">' + esc(hunt.duration) + ' · ' + esc(hunt.distance) + '</span>' +
@@ -390,6 +412,11 @@ function showStart(){
 function startHunt(id){
   var hunt = HUNTS.filter(function(h){ return h.id === id; })[0];
   if (!hunt) return;
+  activeHunt = hunt;
+  STEPS = hunt.steps;
+  LOCATIONS = hunt.locations;
+  KEY = hunt.key;
+  state = loadState(hunt);
   $("viewStart").hidden = true;
   $("huntApp").hidden = false;
   renderStep();
