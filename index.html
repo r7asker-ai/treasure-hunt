@@ -52,6 +52,14 @@ h2{font:600 30px/1.15 var(--serif);text-align:center;margin:10px 0 4px}
 .finish .big{font:600 34px/1.15 var(--serif);color:var(--brass);margin:8px 0}
 .reset{display:block;margin:22px auto 0;border:0;background:transparent;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 footer{text-align:center;padding:26px 20px 8px;font:600 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+.hunt-list{display:grid;gap:14px;margin-top:20px}
+.hunt-option{width:100%;text-align:left;text-transform:none;letter-spacing:0;padding:20px;background:var(--mist);border-color:var(--brass)}
+.hunt-option:active{background:var(--mist);color:var(--slate)}
+.hunt-name{display:block;font:600 28px/1.15 var(--serif);color:var(--slate)}
+.hunt-meta{display:block;margin-top:8px;font:500 15px/1.45 var(--sans);color:var(--green)}
+.hunt-action{display:block;margin-top:16px;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.hunt-actions{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+.hunt-actions .reset{margin-left:0;margin-right:0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -63,6 +71,17 @@ footer{text-align:center;padding:26px 20px 8px;font:600 10px var(--sans);letter-
 <hr class="rule">
 </header>
 <main class="wrap">
+<section id="viewStart">
+<article class="card">
+<p class="kicker">Start Hunt</p>
+<h2>Choose Your Hunt</h2>
+<hr class="rule">
+<p>Select a treasure hunt to begin.</p>
+<div class="hunt-list" id="huntList"></div>
+</article>
+</section>
+
+<div id="huntApp" hidden>
 <div class="tabs">
 <button id="tabTrail" class="on" type="button">The Trail</button>
 <button id="tabMap" type="button">Treasure Map</button>
@@ -89,7 +108,11 @@ footer{text-align:center;padding:26px 20px 8px;font:600 10px var(--sans);letter-
 </article>
 </section>
 
+<div class="hunt-actions">
+<button class="reset" id="btnChangeHunt" type="button">Change hunt</button>
 <button class="reset" id="btnReset" type="button">Reset the hunt</button>
+</div>
+</div>
 </main>
 <footer>Bold Maid, Made Good?</footer>
 
@@ -283,6 +306,10 @@ var LOCATIONS = [
 ["Marshall's Cove",""]
 ];
 
+var HUNTS = [
+  {id:"original", name:"Original Treasure Hunt", duration:"Around 1 hour 30 minutes", distance:"1.75 miles"}
+];
+
 var KEY = "perth-treasure-hunt-v2";
 var state = {step:0, crossed:[]};
 try {
@@ -338,6 +365,40 @@ function renderMap(){
   }
 }
 
+function renderHunts(){
+  var action = (state.step > 0 || state.crossed.length > 0) ? "Continue hunt →" : "Start hunt →";
+  var html = "";
+  for (var i=0;i<HUNTS.length;i++){
+    var hunt = HUNTS[i];
+    html += '<button class="hunt-option" type="button" data-hunt="' + esc(hunt.id) + '">' +
+      '<span class="hunt-name">' + esc(hunt.name) + '</span>' +
+      '<span class="hunt-meta">' + esc(hunt.duration) + ' · ' + esc(hunt.distance) + '</span>' +
+      '<span class="hunt-action">' + action + '</span></button>';
+  }
+  $("huntList").innerHTML = html;
+  var btns = $("huntList").querySelectorAll("button");
+  for (var j=0;j<btns.length;j++){
+    btns[j].addEventListener("click", function(){ startHunt(this.getAttribute("data-hunt")); });
+  }
+}
+
+function showStart(){
+  renderHunts();
+  $("viewStart").hidden = false;
+  $("huntApp").hidden = true;
+  window.scrollTo(0,0);
+}
+
+function startHunt(id){
+  var hunt = HUNTS.filter(function(h){ return h.id === id; })[0];
+  if (!hunt) return;
+  $("viewStart").hidden = true;
+  $("huntApp").hidden = false;
+  renderStep();
+  renderMap();
+  show("trail");
+}
+
 function show(view){
   $("viewTrail").hidden = view !== "trail";
   $("viewMap").hidden = view !== "map";
@@ -350,6 +411,7 @@ $("tabTrail").addEventListener("click", function(){ show("trail"); });
 $("tabMap").addEventListener("click", function(){ renderMap(); show("map"); });
 $("btnBack").addEventListener("click", function(){ if (state.step>0){ state.step--; save(); renderStep(); window.scrollTo(0,0);} });
 $("btnNext").addEventListener("click", function(){ if (state.step<STEPS.length-1){ state.step++; save(); renderStep(); window.scrollTo(0,0);} });
+$("btnChangeHunt").addEventListener("click", showStart);
 $("btnReset").addEventListener("click", function(){
   if (confirm("Reset the hunt? Your place and crossed-off locations will be cleared.")){
     state = {step:0, crossed:[]}; save(); renderStep(); renderMap(); show("trail");
@@ -358,6 +420,7 @@ $("btnReset").addEventListener("click", function(){
 
 renderStep();
 renderMap();
+showStart();
 </script>
 </body>
 </html>
