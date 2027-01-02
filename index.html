@@ -114,7 +114,7 @@ footer{text-align:center;padding:26px 20px 8px;font:600 10px var(--sans);letter-
 </div>
 </div>
 </main>
-<footer id="huntFooter">Bold Maid, Made Good?</footer>
+<footer>Isla Bury and the Flood</footer>
 
 <script>
 var ORIGINAL_STEPS = [
@@ -403,7 +403,6 @@ function renderHunts(){
 }
 
 function showStart(){
-  $("huntFooter").textContent = "Bold Maid, Made Good?";
   renderHunts();
   $("viewStart").hidden = false;
   $("huntApp").hidden = true;
@@ -418,7 +417,6 @@ function startHunt(id){
   LOCATIONS = hunt.locations;
   KEY = hunt.key;
   state = loadState(hunt);
-  $("huntFooter").textContent = "Bold Maid, Made Good? · " + hunt.name;
   $("viewStart").hidden = true;
   $("huntApp").hidden = false;
   renderStep();
